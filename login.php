@@ -7,7 +7,7 @@ if (isset($_POST['login'])) {
     $password = $_POST['password'];
 
     // ⚠️ Use prepared statement for safety
-    $stmt = $conn->prepare("SELECT name, password FROM users WHERE name = ? AND password = ?");
+    $stmt = $conn->prepare("SELECT id, name, email, password, phone, address FROM users WHERE name = ? AND password = ?");
     $stmt->bind_param("ss", $name, $password);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -15,10 +15,13 @@ if (isset($_POST['login'])) {
     if ($result->num_rows > 0) {
         $user = $result->fetch_assoc();
 
+        $_SESSION['id'] = $user['id'];
         $_SESSION['name'] = $user['name'];
         $_SESSION['email'] = $user['email'];
+        $_SESSION['phone'] = $user['phone'];
+        $_SESSION['address'] = $user['address'];
 
-        header("Location: show_product.php");
+        header("Location: home.php");
         exit();
     } else {
         echo "<script>alert('Invalid username or password');</script>";
@@ -89,6 +92,9 @@ if (isset($_POST['login'])) {
 
         <label>Password</label>
         <input type="password" name="password" required>
+        <div class="register" >
+            <a href="registration.php">Registration?</a>
+        </div>
 
         <button type="submit" name="login">Login</button>
         </form>
